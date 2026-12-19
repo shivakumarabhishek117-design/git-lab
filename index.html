@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Granthalaya – Library Management System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN PAGE (librarian only) ============ -->
+<div id="loginPage" class="login-page">
+  <form id="loginForm" class="login-card">
+    <div class="logo">📚</div>
+    <h1>Granthalaya</h1>
+    <p class="muted">College Library Management System</p>
+    <label>Username <input id="loginUser" required autocomplete="username" placeholder="librarian"></label>
+    <label>Password <input id="loginPass" type="password" required autocomplete="current-password" placeholder="••••••••"></label>
+    <p id="loginError" class="error"></p>
+    <button class="btn primary block">Sign in</button>
+    <p class="hint">Demo login: <b>librarian</b> / <b>library123</b></p>
+  </form>
+</div>
+
+<!-- ============ MAIN APPLICATION ============ -->
+<div id="app" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand">📚 <span>Granthalaya</span></div>
+    <nav id="nav">
+      <button data-page="dashboard" class="active">🏠 Dashboard</button>
+      <button data-page="students">🎓 Students</button>
+      <button data-page="books">📖 Books</button>
+      <button data-page="transactions">🔄 Issue &amp; Return</button>
+      <button data-page="notifications">🔔 Notifications <span id="notifCount" class="pill">0</span></button>
+    </nav>
+    <button id="logoutBtn" class="btn ghost logout">Log out</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <input id="globalSearch" type="search" placeholder="🔍 Search students (name, USN) or books (title, author, ID)…">
+      <span class="user">👩‍💼 Librarian</span>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <h2>Dashboard</h2>
+      <div class="stats">
+        <div class="stat s1"><span>🎓</span><b id="stStudents">0</b><small>Registered students</small></div>
+        <div class="stat s2"><span>📚</span><b id="stBooks">0</b><small>Total books (copies)</small></div>
+        <div class="stat s3"><span>📤</span><b id="stIssued">0</b><small>Issued books</small></div>
+        <div class="stat s4"><span>✅</span><b id="stAvail">0</b><small>Available books</small></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Needs attention</h3><div id="dashAlerts"></div></div>
+        <div class="card"><h3>Recent transactions</h3><div id="dashRecent"></div></div>
+      </div>
+    </section>
+
+    <!-- Students -->
+    <section id="page-students" class="page hidden">
+      <div class="page-head"><h2>Students</h2>
+        <div><input id="studentFilter" type="search" placeholder="Filter students…"> <button class="btn primary" id="addStudentBtn">＋ Add student</button></div></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>Name</th><th>USN</th><th>Dept</th><th>Sem</th><th>Sec</th><th>Email</th><th>Mobile</th><th>Address</th><th>Actions</th></tr></thead>
+        <tbody id="studentBody"></tbody></table></div>
+    </section>
+
+    <!-- Books -->
+    <section id="page-books" class="page hidden">
+      <div class="page-head"><h2>Books</h2>
+        <div><input id="bookFilter" type="search" placeholder="Filter books…"> <button class="btn primary" id="addBookBtn">＋ Add book</button></div></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Publisher</th><th>Category</th><th>Available</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="bookBody"></tbody></table></div>
+    </section>
+
+    <!-- Issue & Return -->
+    <section id="page-transactions" class="page hidden">
+      <h2>Issue &amp; Return</h2>
+      <form id="issueForm" class="card form-row">
+        <label>Student USN <select id="issueUsn" required></select></label>
+        <label>Book <select id="issueBook" required></select></label>
+        <label>Issue date <input type="date" id="issueDate" required></label>
+        <label>Due date <input type="date" id="dueDate" required></label>
+        <button class="btn primary">Issue book</button>
+      </form>
+      <div class="page-head"><h3>Records</h3>
+        <select id="txFilter"><option value="all">All records</option><option value="pending">Pending returns</option>
+        <option value="overdue">Overdue</option><option value="returned">Returned</option></select></div>
+      <div class="card table-wrap"><table>
+        <thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="txBody"></tbody></table></div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="page-notifications" class="page hidden">
+      <h2>Notifications</h2>
+      <div id="notifList" class="card"></div>
+    </section>
+
+    <!-- Search results -->
+    <section id="page-search" class="page hidden">
+      <h2>Search results</h2>
+      <div class="card"><h3>Students</h3><div id="searchStudents"></div></div>
+      <div class="card"><h3>Books</h3><div id="searchBooks"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ STUDENT MODAL ============ -->
+<div id="studentModal" class="modal hidden"><form id="studentForm" class="modal-card">
+  <h3 id="studentModalTitle">Add student</h3>
+  <div class="form-grid">
+    <label>Full name <input id="sName" required></label>
+    <label>USN <input id="sUsn" required placeholder="1KS23CS001"></label>
+    <label>Department <select id="sDept" required><option>CSE</option><option>ISE</option><option>ECE</option><option>EEE</option><option>MECH</option><option>CIVIL</option></select></label>
+    <label>Semester <select id="sSem" required></select></label>
+    <label>Section <select id="sSec" required><option>A</option><option>B</option><option>C</option></select></label>
+    <label>Email ID <input id="sEmail" type="email" required></label>
+    <label>Mobile number <input id="sMobile" required pattern="[6-9][0-9]{9}" title="10-digit Indian mobile number"></label>
+    <label class="full">Address <textarea id="sAddress" rows="2" required></textarea></label>
+  </div>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Save student</button></div>
+</form></div>
+
+<!-- ============ BOOK MODAL ============ -->
+<div id="bookModal" class="modal hidden"><form id="bookForm" class="modal-card">
+  <h3 id="bookModalTitle">Add book</h3>
+  <div class="form-grid">
+    <label>Book ID <input id="bId" required placeholder="B013"></label>
+    <label>Book title <input id="bTitle" required></label>
+    <label>Author name <input id="bAuthor" required></label>
+    <label>Publisher <input id="bPublisher" required></label>
+    <label>Category <input id="bCategory" required list="catList"></label>
+    <datalist id="catList"><option>Computer Science</option><option>Electronics</option><option>Mathematics</option><option>Mechanical</option><option>Literature</option></datalist>
+    <label>Available copies <input id="bCopies" type="number" min="0" required></label>
+  </div>
+  <div class="actions"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn primary">Save book</button></div>
+</form></div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="script.js"></script>
+</body>
+</html>
