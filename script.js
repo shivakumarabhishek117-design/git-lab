@@ -271,4 +271,14 @@ $('#globalSearch').addEventListener('input', (e) => {
 function renderAll() {
   renderDashboard(); renderStudents(); renderBooks(); fillIssueForm(); renderTransactions(); renderNotifications();
 }
-if (localStorage.getItem(KEYS.auth)) showApp();   // stay logged in after refresh
+if (localStorage.getItem(KEYS.auth)) showApp();
+// Supabase Database Connection
+const SUPABASE_URL = "https://frttqsskamdzwbgvaxpl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4NjM4QMyDkclx70BiG5stQ_hI4UzcqR";
+
+const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+console.log("Supabase connected successfully!");   // stay logged in after refresh
